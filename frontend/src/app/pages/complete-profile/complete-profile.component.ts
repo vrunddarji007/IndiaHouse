@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ProfileService } from '../../services/profile.service';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 
 @Component({
   selector: 'app-profile-edit',
@@ -466,7 +467,7 @@ export class CompleteProfileComponent implements OnInit {
           }
         }
         if (u.profilePhoto) {
-          this.existingPhoto = this.apiBase + u.profilePhoto;
+          this.existingPhoto = resolveMediaUrl(u.profilePhoto, this.apiBase);
         }
       },
       error: () => {},

@@ -105,6 +105,11 @@ const userSchema = new mongoose.Schema(
       date: { type: Date, default: null },
       ip: { type: String, default: '' }
     },
+    agentTermsAccepted: {
+      status: { type: Boolean, default: false },
+      date: { type: Date, default: null },
+      ip: { type: String, default: '' }
+    },
   },
   { timestamps: true }
 );

@@ -7,11 +7,12 @@ import { Property, User } from '../../models/interfaces';
 import { environment } from '../../../environments/environment';
 import { ToastService } from '../../services/toast.service';
 import { DialogService } from '../../shared/dialog/dialog.service';
+import { AgentTermsModalComponent } from '../../shared/components/agent-terms-modal/agent-terms-modal.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AgentTermsModalComponent],
   template: `
     <div class="container py-5 mt-4 min-vh-100">
       <div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-3">
@@ -19,9 +20,14 @@ import { DialogService } from '../../shared/dialog/dialog.service';
           <h2 class="fw-bold mb-1">Dashboard</h2>
           <p class="text-muted mb-0">Welcome, {{ currentUser()?.name }}</p>
         </div>
-        <a routerLink="/properties/post" class="btn btn-primary" *ngIf="currentUser()?.role !== 'buyer'">
-          <i class="bi bi-plus-lg"></i> Post Property
-        </a>
+        <div class="d-flex gap-2 flex-wrap">
+          <button *ngIf="currentUser()?.role === 'agent'" (click)="switchToBuyer()" [disabled]="switchingRole" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-right me-1"></i> Switch to Buyer
+          </button>
+          <a routerLink="/properties/post" class="btn btn-primary" *ngIf="currentUser()?.role !== 'buyer'">
+            <i class="bi bi-plus-lg"></i> Post Property
+          </a>
+        </div>
       </div>
 
       <!-- Agent View: My Listings -->
@@ -86,7 +92,24 @@ import { DialogService } from '../../shared/dialog/dialog.service';
             <a routerLink="/messages" class="btn btn-outline-primary mt-auto">View Inbox</a>
           </div>
         </div>
+        <div class="col-md-4">
+          <div class="card bg-light border-0 text-center p-5 shadow-sm h-100">
+            <i class="bi bi-house-add display-4 text-success mb-3"></i>
+            <h5 class="fw-bold">Sell or Rent Property</h5>
+            <p class="text-muted small">Switch to an Agent account to list your home.</p>
+            <button (click)="showAgentTermsModal = true" class="btn btn-success mt-auto" style="background: #096a4d; border: none;">
+              Switch to Agent
+            </button>
+          </div>
+        </div>
       </div>
+
+      <app-agent-terms-modal
+        [visible]="showAgentTermsModal"
+        [loading]="switchingRole"
+        (confirmed)="confirmSwitchToAgent()"
+        (cancelled)="showAgentTermsModal = false">
+      </app-agent-terms-modal>
       
     </div>
   `
@@ -95,6 +118,8 @@ export class DashboardComponent implements OnInit {
   myProperties = signal<Property[]>([]);
   currentUser = signal<User | null>(null);
   loading = true;
+  switchingRole = false;
+  showAgentTermsModal = false;
   apiUrl = environment.apiUrl;
 
   constructor(
@@ -110,6 +135,44 @@ export class DashboardComponent implements OnInit {
     if (this.currentUser()?.role !== 'buyer') {
       this.loadMyProperties();
     }
+  }
+
+  confirmSwitchToAgent() {
+    this.switchingRole = true;
+    this.authService.switchRole('agent', true).subscribe({
+      next: (res) => {
+        this.switchingRole = false;
+        this.showAgentTermsModal = false;
+        this.toast.success(res.message || 'Switched to Agent!');
+        this.loadMyProperties();
+      },
+      error: (err) => {
+        this.switchingRole = false;
+        this.toast.error(err.error?.message || 'Failed to switch role');
+      }
+    });
+  }
+
+  switchToBuyer() {
+    this.dialog.confirm({
+      title: 'Switch to Buyer',
+      message: 'Switch your account back to Buyer mode? Your existing listings will remain saved.',
+      confirmText: 'Switch to Buyer',
+      cancelText: 'Cancel'
+    }).then((confirmed) => {
+      if (!confirmed) return;
+      this.switchingRole = true;
+      this.authService.switchRole('buyer', false).subscribe({
+        next: (res) => {
+          this.switchingRole = false;
+          this.toast.success(res.message || 'Switched to Buyer!');
+        },
+        error: (err) => {
+          this.switchingRole = false;
+          this.toast.error(err.error?.message || 'Failed to switch role');
+        }
+      });
+    });
   }
 
   loadMyProperties() {

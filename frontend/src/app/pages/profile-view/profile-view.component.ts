@@ -8,11 +8,14 @@ import { AuthService } from '../../services/auth.service';
 import { ReportService } from '../../services/report.service';
 import { ToastService } from '../../services/toast.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
+import { AgentTermsModalComponent } from '../../shared/components/agent-terms-modal/agent-terms-modal.component';
+import { DialogService } from '../../shared/dialog/dialog.service';
 
 @Component({
   selector: 'app-profile-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, AgentTermsModalComponent],
   template: `
     <div class="min-vh-100" style="padding-top: 80px; background: #f8f9fa;">
 
@@ -27,6 +30,14 @@ import { environment } from '../../../environments/environment';
         <!-- Top-Right Actions (Absolute Page Corner) -->
         <div class="position-absolute d-flex gap-2" style="top: -45px; right: 0; z-index: 10;">
           <ng-container *ngIf="isSelf; else otherActions">
+            <button *ngIf="user.role === 'buyer'" (click)="showAgentTermsModal = true" class="btn btn-outline-success bg-white px-3 py-2 rounded-pill d-flex align-items-center gap-2 fw-bold shadow-sm hover-lift border-2 border-white">
+              <i class="bi bi-building-add"></i>
+              Switch to Agent
+            </button>
+            <button *ngIf="user.role === 'agent'" (click)="switchToBuyer()" [disabled]="switchingRole" class="btn btn-outline-secondary bg-white px-3 py-2 rounded-pill d-flex align-items-center gap-2 fw-bold shadow-sm hover-lift border-2 border-white">
+              <i class="bi bi-arrow-left-right"></i>
+              Switch to Buyer
+            </button>
             <a routerLink="/profile/edit" class="btn btn-forest px-3 py-2 rounded-pill d-flex align-items-center gap-2 fw-bold shadow-sm hover-lift border-2 border-white">
               <i class="bi bi-pencil-square"></i>
               Edit Profile
@@ -98,7 +109,7 @@ import { environment } from '../../../environments/environment';
               <div class="rounded-circle overflow-hidden border border-4 border-white shadow-lg cursor-zoom-in hover-lift" 
                    style="width: 200px; height: 200px;"
                    (click)="openLightbox()">
-                <img [src]="user.profilePhoto ? apiBase + user.profilePhoto : avatarUrl" 
+                <img [src]="user.profilePhoto ? getMediaUrl(user.profilePhoto) : avatarUrl" 
                      class="w-100 h-100" 
                      style="object-fit: cover;" 
                      alt="Profile">
@@ -203,7 +214,7 @@ import { environment } from '../../../environments/environment';
       <!-- Lightbox -->
       <div class="lightbox-overlay" *ngIf="showLightbox" (click)="closeLightbox()">
         <div class="lightbox-content" (click)="$event.stopPropagation()">
-          <img [src]="user.profilePhoto ? apiBase + user.profilePhoto : avatarUrl" class="img-fluid rounded-4 shadow-lg border border-3 border-white">
+          <img [src]="user.profilePhoto ? getMediaUrl(user.profilePhoto) : avatarUrl" class="img-fluid rounded-4 shadow-lg border border-3 border-white">
           <button class="btn-close btn-close-white position-absolute top-0 end-0 m-3 shadow" (click)="closeLightbox()"></button>
         </div>
       </div>
@@ -248,6 +259,13 @@ import { environment } from '../../../environments/environment';
       </div>
       <div class="modal-backdrop fade show" *ngIf="showReportModal"></div>
 
+      <app-agent-terms-modal
+        [visible]="showAgentTermsModal"
+        [loading]="switchingRole"
+        (confirmed)="confirmSwitchToAgent()"
+        (cancelled)="showAgentTermsModal = false">
+      </app-agent-terms-modal>
+
     </div>
   `,
   styles: [`
@@ -279,6 +297,12 @@ export class ProfileViewComponent implements OnInit {
   isSelf = false;
   apiBase = environment.apiUrl.replace('/api', '');
   showLightbox = false;
+  showAgentTermsModal = false;
+  switchingRole = false;
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiBase);
+  }
 
   // Reporting
   showReportModal = false;
@@ -292,7 +316,8 @@ export class ProfileViewComponent implements OnInit {
     private reportService: ReportService,
     private router: Router,
     private route: ActivatedRoute,
-    private toast: ToastService
+    private toast: ToastService,
+    private dialog: DialogService
   ) {}
 
   ngOnInit() {
@@ -398,5 +423,44 @@ export class ProfileViewComponent implements OnInit {
     const g = this.user?.gender;
     if (g === 'prefer_not_to_say') return 'Prefer not to say';
     return g || '';
+  }
+
+  confirmSwitchToAgent() {
+    this.switchingRole = true;
+    this.authService.switchRole('agent', true).subscribe({
+      next: (res) => {
+        this.switchingRole = false;
+        this.showAgentTermsModal = false;
+        if (this.user) this.user.role = 'agent';
+        this.toast.success(res.message || 'Switched to Agent!');
+      },
+      error: (err) => {
+        this.switchingRole = false;
+        this.toast.error(err.error?.message || 'Failed to switch role');
+      }
+    });
+  }
+
+  switchToBuyer() {
+    this.dialog.confirm({
+      title: 'Switch to Buyer',
+      message: 'Switch your account back to Buyer mode?',
+      confirmText: 'Switch to Buyer',
+      cancelText: 'Cancel'
+    }).then((confirmed) => {
+      if (!confirmed) return;
+      this.switchingRole = true;
+      this.authService.switchRole('buyer', false).subscribe({
+        next: (res) => {
+          this.switchingRole = false;
+          if (this.user) this.user.role = 'buyer';
+          this.toast.success(res.message || 'Switched to Buyer!');
+        },
+        error: (err) => {
+          this.switchingRole = false;
+          this.toast.error(err.error?.message || 'Failed to switch role');
+        }
+      });
+    });
   }
 }

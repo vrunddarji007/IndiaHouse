@@ -7,9 +7,9 @@ const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-// All routes below are protected and restricted to admin
+// All routes below are protected and restricted to host
 router.use(protect);
-router.use(authorize('admin'));
+router.use(authorize('host'));
 
 router.route('/properties/pending')
   .get(getPendingProperties);

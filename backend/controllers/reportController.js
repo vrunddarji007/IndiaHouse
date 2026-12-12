@@ -1,6 +1,7 @@
 const Report = require('../models/Report');
 const User = require('../models/User');
 const ModerationAppeal = require('../models/ModerationAppeal');
+const mongoose = require('mongoose');
 
 /**
  * @desc    Submit a new report
@@ -10,6 +11,13 @@ const ModerationAppeal = require('../models/ModerationAppeal');
 exports.submitReport = async (req, res, next) => {
   try {
     const { reportedUser, reason, description } = req.body;
+
+    if (!reportedUser || !mongoose.isValidObjectId(reportedUser)) {
+      return res.status(400).json({ success: false, message: 'Valid reportedUser ID is required' });
+    }
+    if (!reason || typeof reason !== 'string' || !reason.trim()) {
+      return res.status(400).json({ success: false, message: 'Report reason is required' });
+    }
 
     const userToReport = await User.findById(reportedUser);
     if (!userToReport) {

@@ -6,6 +6,7 @@ import { HostService } from '../../services/host.service';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { timer, Subscription, take } from 'rxjs';
 import { ReportService } from '../../services/report.service';
 import { ToastService } from '../../services/toast.service';
@@ -726,7 +727,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
               </div>
               <div class="text-center" style="margin-top: -80px; color: #212529;">
                 <div class="mx-auto rounded-circle overflow-hidden shadow" style="width: 100px; height: 100px; border: 4px solid white;">
-                  <img [src]="selectedUser.profilePhoto ? apiBase + selectedUser.profilePhoto : getAvatar(selectedUser)" class="w-100 h-100" style="object-fit: cover;" alt="avatar">
+                  <img [src]="selectedUser.profilePhoto ? getMediaUrl(selectedUser.profilePhoto) : getAvatar(selectedUser)" class="w-100 h-100" style="object-fit: cover;" alt="avatar">
                 </div>
                 <h4 class="fw-bold mt-2 mb-0">{{ selectedUser.firstName || '' }} {{ selectedUser.lastName || '' }}</h4>
                 <p class="text-muted mb-1" *ngIf="selectedUser.username">&#64;{{ selectedUser.username }}</p>
@@ -1111,6 +1112,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class HostDashboardComponent implements OnInit, OnDestroy {
   activeTab = 'users';
   apiBase = environment.apiUrl.replace('/api', '');
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiBase);
+  }
   private timerSubscription?: Subscription;
   private confirmAction?: () => void;
   private cancelAction?: () => void;

@@ -99,6 +99,19 @@ export class AuthService {
     }
   }
 
+  switchRole(targetRole: 'buyer' | 'agent', acceptAgentTerms = false): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/profile/switch-role`, { targetRole, acceptAgentTerms })
+      .pipe(map(res => {
+        if (res.user) {
+          const current = this.currentUserSubject.value;
+          const updated = { ...current, ...res.user, token: res.token || current?.token };
+          localStorage.setItem('currentUser', JSON.stringify(updated));
+          this.currentUserSubject.next(updated);
+        }
+        return res;
+      }));
+  }
+
   logout() {
     localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);

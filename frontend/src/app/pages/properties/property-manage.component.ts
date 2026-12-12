@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { PropertyService } from '../../services/property.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ToastService } from '../../services/toast.service';
 import { DialogService } from '../../shared/dialog/dialog.service';
 
@@ -134,7 +135,7 @@ import { DialogService } from '../../shared/dialog/dialog.service';
                   <div class="list-group-item px-0 py-3 border-bottom bg-light-hover rounded-3 px-3 mb-2" *ngFor="let inq of inquiries">
                     <div class="d-flex align-items-center">
                       <div class="cursor-pointer" [routerLink]="['/profile', inq.user?._id]">
-                        <img [src]="inq.user?.profilePhoto || inq.user?.profilePic ? apiBase + (inq.user?.profilePhoto || inq.user?.profilePic) : 'https://ui-avatars.com/api/?name=' + inq.user?.name + '&background=096a4d&color=fff'" 
+                        <img [src]="inq.user?.profilePhoto || inq.user?.profilePic ? getMediaUrl(inq.user?.profilePhoto || inq.user?.profilePic) : 'https://ui-avatars.com/api/?name=' + inq.user?.name + '&background=096a4d&color=fff'" 
                            class="rounded-circle me-3 border hover-lift" style="width: 50px; height: 50px; object-fit: cover;">
                       </div>
                       <div class="flex-grow-1">
@@ -170,7 +171,7 @@ import { DialogService } from '../../shared/dialog/dialog.service';
                       <!-- User Info & Stars Header -->
                       <div class="d-flex justify-content-between align-items-start mb-4">
                         <div class="d-flex align-items-center gap-3">
-                          <img [src]="r.user?.profilePhoto || r.user?.profilePic ? apiBase + (r.user?.profilePhoto || r.user?.profilePic) : 'https://ui-avatars.com/api/?name=' + r.user?.name + '&background=096a4d&color=fff'" 
+                          <img [src]="r.user?.profilePhoto || r.user?.profilePic ? getMediaUrl(r.user?.profilePhoto || r.user?.profilePic) : 'https://ui-avatars.com/api/?name=' + r.user?.name + '&background=096a4d&color=fff'" 
                                class="rounded-circle shadow-sm" style="width: 55px; height: 55px; object-fit: cover;" alt="Reviewer">
                           <div>
                             <h5 class="fw-bold text-forest mb-1 cursor-pointer text-primary-hover" [routerLink]="['/profile', r.user?._id]">{{ r.user?.name || 'User' }}</h5>
@@ -307,6 +308,10 @@ export class PropertyManageComponent implements OnInit {
   loading = true;
   activeTab = 'inquiries';
   apiBase = environment.apiUrl.replace('/api', '');
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiBase);
+  }
 
   constructor(
     private route: ActivatedRoute,

@@ -10,6 +10,7 @@ const authLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 20, message: { su
 const resendLimiter = rateLimit({ windowMs: 30 * 1000, max: 2, message: { success: false, message: 'Please wait before requesting again.' } });
 const hostLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: { success: false, message: 'Too many login attempts. Try again later.' } });
 const forgotPasswordLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: { success: false, message: 'Too many reset attempts. Please wait 10 minutes.' } });
+const verifyOtpLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: { success: false, message: 'Too many OTP verification attempts. Please wait 10 minutes.' } });
 
 // Stricter limiter for appeals (5 requests per 10 minutes)
 const appealLimiter = rateLimit({ 
@@ -36,7 +37,7 @@ router.post('/register-or-login', authLimiter, [
 ], validate, registerOrLogin);
 
 // Verify OTP
-router.post('/verify-otp', [
+router.post('/verify-otp', verifyOtpLimiter, [
   body('email', 'Email required').isEmail(),
   body('otp', 'OTP must be 6 digits').isLength({ min: 6, max: 6 }).isNumeric(),
 ], validate, verifyOtp);

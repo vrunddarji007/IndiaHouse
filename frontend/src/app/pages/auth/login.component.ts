@@ -19,7 +19,7 @@ declare var google: any;
         <div class="row justify-content-center">
           <div class="col-lg-5 col-md-7">
             <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background-color: var(--auth-card-bg); border: 2px solid var(--auth-card-border);">
-              <div class="text-center d-flex flex-column justify-content-center" style="height: 160px; background: transparent; border-bottom: 4px solid var(--c-rose); color: #212529;">
+              <div class="text-center d-flex flex-column justify-content-center" style="height: 160px; background: transparent; border-bottom: 4px solid var(--c-rose); color: var(--auth-text-color);">
                 <h2 class="fw-bold mb-1 d-flex align-items-center justify-content-center gap-2">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                   Welcome Back
@@ -37,7 +37,7 @@ declare var google: any;
                     <label class="form-label fw-bold small">PASSWORD</label>
                     <div class="input-group">
                       <input [type]="showPassword ? 'text' : 'password'" class="form-control form-control-lg rounded-start-3 border-end-0" formControlName="password" placeholder="••••••••">
-                      <button class="input-group-text border-start-0 cursor-pointer" style="color: var(--auth-input-text) !important;" type="button" (click)="showPassword = !showPassword">
+                      <button class="input-group-text border-start-0 cursor-pointer" style="color: var(--auth-input-text) !important;" type="button" aria-label="Toggle password visibility" (click)="showPassword = !showPassword">
                         <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
                       </button>
                     </div>
@@ -93,7 +93,7 @@ declare var google: any;
             <div class="text-center py-4 px-4" style="background: linear-gradient(-135deg, var(--c-forest), var(--c-deep-green));">
               <div class="d-flex justify-content-between align-items-start mb-2">
                 <div></div>
-                <button type="button" class="btn-close btn-close-white" (click)="closeForgotModal()"></button>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close modal" (click)="closeForgotModal()"></button>
               </div>
               <div class="forgot-icon-wrapper mx-auto mb-3">
                 <i class="bi" [ngClass]="{

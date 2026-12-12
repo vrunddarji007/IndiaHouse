@@ -1,6 +1,17 @@
 const User = require('../models/User');
+const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+
+const PROFILE_UPLOAD_DIR = path.resolve(__dirname, '../uploads/profiles');
+
+const safeUnlinkProfilePhoto = (photoPath) => {
+  if (!photoPath || typeof photoPath !== 'string') return;
+  const relative = photoPath.replace(/^\/+/, '');
+  const resolved = path.resolve(__dirname, '..', relative);
+  if (!resolved.startsWith(PROFILE_UPLOAD_DIR + path.sep)) return;
+  if (fs.existsSync(resolved)) fs.unlinkSync(resolved);
+};
 
 // Helper: build user response object
 const userResponse = (user) => ({
@@ -74,7 +85,11 @@ exports.completeProfile = async (req, res, next) => {
     user.username = username.toLowerCase().trim();
     user.name = `${firstName.trim()} ${lastName.trim()}`;
     if (bio !== undefined) user.bio = bio.trim();
-    if (role && ['buyer', 'agent', 'host'].includes(role)) user.role = role;
+    if (role && ['buyer', 'agent'].includes(role)) {
+      user.role = role;
+    } else if (role && role !== user.role) {
+      return res.status(403).json({ success: false, message: 'Invalid role selection' });
+    }
 
     // Handle Phone Unique Update
     if (phone) {
@@ -118,10 +133,7 @@ exports.completeProfile = async (req, res, next) => {
 
     // Profile photo
     if (req.file) {
-      if (user.profilePhoto) {
-        const oldPath = path.join(__dirname, '..', user.profilePhoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      }
+      safeUnlinkProfilePhoto(user.profilePhoto);
       user.profilePhoto = '/' + req.file.path.replace(/\\/g, '/');
     }
 
@@ -214,16 +226,10 @@ exports.editProfile = async (req, res, next) => {
 
     // Photo
     if (req.body.removePhoto === 'true') {
-      if (user.profilePhoto) {
-        const oldPath = path.join(__dirname, '..', user.profilePhoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      }
+      safeUnlinkProfilePhoto(user.profilePhoto);
       user.profilePhoto = '';
     } else if (req.file) {
-      if (user.profilePhoto) {
-        const oldPath = path.join(__dirname, '..', user.profilePhoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      }
+      safeUnlinkProfilePhoto(user.profilePhoto);
       user.profilePhoto = '/' + req.file.path.replace(/\\/g, '/');
     }
 
@@ -285,6 +291,68 @@ exports.getPublicProfile = async (req, res, next) => {
     res.status(200).json({
       success: true,
       user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Switch current user role between buyer and agent
+ * @route   POST /api/profile/switch-role
+ * @access  Private
+ */
+exports.switchRole = async (req, res, next) => {
+  try {
+    const { targetRole, acceptAgentTerms } = req.body;
+
+    if (!['buyer', 'agent'].includes(targetRole)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role can only be switched between buyer and agent.',
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (user.role === 'host') {
+      return res.status(403).json({
+        success: false,
+        message: 'Host role cannot be switched.',
+      });
+    }
+
+    if (targetRole === 'agent') {
+      if (acceptAgentTerms !== true) {
+        return res.status(400).json({
+          success: false,
+          message: 'You must accept the Agent Terms and Conditions to switch to Agent.',
+        });
+      }
+      user.agentTermsAccepted = {
+        status: true,
+        date: new Date(),
+        ip: req.headers['x-forwarded-for'] || req.socket?.remoteAddress || req.ip || '',
+      };
+    }
+
+    user.role = targetRole;
+    await user.save();
+
+    const token = jwt.sign(
+      { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `Account switched to ${targetRole === 'agent' ? 'Agent / Seller' : 'Buyer'} successfully!`,
+      token,
+      user: userResponse(user),
     });
   } catch (error) {
     next(error);

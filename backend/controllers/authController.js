@@ -48,7 +48,11 @@ exports.registerOrLogin = async (req, res, next) => {
       // Clean up only the SAME email's stale unverified record (not by phone)
       await User.deleteMany({ email, isVerified: false });
 
-      user = await User.create({ name, firstName, lastName, email, phone, role: role || 'buyer', isVerified: false });
+      if (!['buyer', 'agent'].includes(role)) {
+        return res.status(400).json({ success: false, message: 'Role must be buyer or agent' });
+      }
+
+      user = await User.create({ name, firstName, lastName, email, phone, role, isVerified: false });
       isNewUser = true;
     }
     const otp = generateOTP();
@@ -61,7 +65,9 @@ exports.registerOrLogin = async (req, res, next) => {
 const generateToken = (user) => jwt.sign({ id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role }, process.env.JWT_SECRET, { expiresIn: '30d' });
 const dispatchOTP = async (user, otp, method) => {
   await sendOTPEmail(user.email, otp, user.name);
-  console.log(`[OTP] ${user.email}: ${otp}`);
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`[OTP] ${user.email}: ${otp}`);
+  }
 };
 
 /**
@@ -407,9 +413,11 @@ exports.setRoleAndCompleteGoogle = async (req, res, next) => {
     const user = req.user;
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    // Set role only if picking something new
-    if (role && ['buyer', 'agent', 'host'].includes(role)) {
+    // Set role only if picking buyer or agent (never allow self-escalation to host)
+    if (role && ['buyer', 'agent'].includes(role)) {
       user.role = role;
+    } else if (role && role !== user.role) {
+      return res.status(403).json({ success: false, message: 'Invalid role selection' });
     }
 
     // Auto-generate username only if one doesn't exist

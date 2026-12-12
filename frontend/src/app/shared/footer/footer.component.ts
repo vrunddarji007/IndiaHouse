@@ -59,7 +59,7 @@ import { RouterModule } from '@angular/router';
           <div class="col-lg-3 col-md-6">
             <h5 class="footer-heading mb-3">Contact Us</h5>
             <div class="contact-info mb-3">
-              <p class="mb-1 fw-semibold"><i class="bi bi-telephone-fill me-2 text-tricolor-icon"></i>Contact Number - 6354252455</p>
+              <p class="mb-1 fw-semibold"><i class="bi bi-telephone-fill me-2 text-tricolor-icon"></i>Contact Number - 9876543210</p>
               <p class="small text-muted mb-0">9:30 AM to 6:30 PM (Mon-Sun)</p>
             </div>
             <div class="contact-info mb-4">

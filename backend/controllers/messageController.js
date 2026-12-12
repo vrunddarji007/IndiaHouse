@@ -12,7 +12,13 @@ exports.getEmojis = (req, res) => {
 // @desc    React to a message
 exports.reactToMessage = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.messageId)) {
+      return res.status(400).json({ success: false, message: 'Invalid message ID' });
+    }
     const { emojiCode } = req.body;
+    if (!emojiCode || typeof emojiCode !== 'string') {
+      return res.status(400).json({ success: false, message: 'Valid emojiCode is required' });
+    }
     const userId = req.user.id;
     const message = await Message.findById(req.params.messageId);
     if (!message) return res.status(404).json({ success: false, message: 'Not found' });
@@ -45,6 +51,16 @@ exports.sendMessage = async (req, res, next) => {
     const from = req.user.id;
     const property = req.params.propertyId;
     let file = null;
+
+    if (!to || !mongoose.isValidObjectId(to)) {
+      return res.status(400).json({ success: false, message: 'Valid recipient ID is required' });
+    }
+    if (property && !mongoose.isValidObjectId(property)) {
+      return res.status(400).json({ success: false, message: 'Invalid property ID' });
+    }
+    if ((!text || typeof text !== 'string' || !text.trim()) && !req.file) {
+      return res.status(400).json({ success: false, message: 'Message text or file is required' });
+    }
 
     // Safety: Check for blocks
     const recipient = await User.findById(to);
@@ -136,6 +152,9 @@ exports.getMessages = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const otherUserId = req.params.otherUserId;
+    if (!mongoose.isValidObjectId(otherUserId)) {
+      return res.status(400).json({ success: false, message: 'Invalid user ID' });
+    }
 
     const messages = await Message.find({
       $or: [{ from: userId, to: otherUserId }, { from: otherUserId, to: userId }],
@@ -228,6 +247,9 @@ exports.deleteChat = async (req, res, next) => {
 exports.deleteMessages = async (req, res, next) => {
   try {
     const { messageIds } = req.body;
+    if (!Array.isArray(messageIds) || messageIds.length === 0 || !messageIds.every((id) => mongoose.isValidObjectId(id))) {
+      return res.status(400).json({ success: false, message: 'Valid messageIds array is required' });
+    }
     const userId = req.user.id;
     // Security: Only hide if sender or receiver matches the current user
     await Message.updateMany(

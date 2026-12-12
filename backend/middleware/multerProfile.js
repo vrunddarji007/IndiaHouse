@@ -20,15 +20,14 @@ const storage = multer.diskStorage({
 });
 
 function checkFileType(file, cb) {
-  const allowedTypes = /jpg|jpeg|png/;
-  const extValid = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimeValid = allowedTypes.test(file.mimetype);
+  const allowedExts = new Set(['.jpg', '.jpeg', '.png']);
+  const allowedMimes = new Set(['image/jpeg', 'image/png']);
+  const ext = path.extname(file.originalname).toLowerCase();
 
-  if (extValid && mimeValid) {
+  if (allowedExts.has(ext) && allowedMimes.has(file.mimetype)) {
     return cb(null, true);
-  } else {
-    cb(new Error('Only JPG, JPEG, and PNG images are allowed'));
   }
+  cb(new Error('Only JPG, JPEG, and PNG images are allowed'));
 }
 
 const profileUpload = multer({

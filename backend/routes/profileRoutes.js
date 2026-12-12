@@ -1,5 +1,5 @@
 const express = require('express');
-const { completeProfile, editProfile, getProfile, checkUsername, getPublicProfile } = require('../controllers/profileController');
+const { completeProfile, editProfile, getProfile, checkUsername, getPublicProfile, switchRole } = require('../controllers/profileController');
 const { protect } = require('../middleware/auth');
 const profileUpload = require('../middleware/multerProfile');
 
@@ -16,6 +16,9 @@ router.put('/', profileUpload.single('profilePhoto'), editProfile);
 
 // Get current user profile
 router.get('/', getProfile);
+
+// Switch role between buyer and agent
+router.post('/switch-role', switchRole);
 
 // Check username availability
 router.get('/check-username/:username', checkUsername);

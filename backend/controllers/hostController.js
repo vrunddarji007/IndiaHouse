@@ -4,6 +4,8 @@ const ModerationAppeal = require('../models/ModerationAppeal');
 const PDFDocument = require('pdfkit');
 const { isUserOnline } = require('../sockets/chat');
 
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
  * @desc    Get all users for host dashboard
  * @route   GET /api/host/dashboard/users
@@ -19,10 +21,11 @@ exports.getDashboardUsers = async (req, res, next) => {
     // Build filter
     const filter = {};
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { phone: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     if (req.query.role && ['buyer', 'agent', 'host'].includes(req.query.role)) {
@@ -198,7 +201,7 @@ exports.getDashboardProperties = async (req, res, next) => {
       filter.status = req.query.status;
     }
     if (req.query.location) {
-      filter.location = { $regex: req.query.location, $options: 'i' };
+      filter.location = { $regex: escapeRegex(req.query.location), $options: 'i' };
     }
 
     // Filter by postedBy role

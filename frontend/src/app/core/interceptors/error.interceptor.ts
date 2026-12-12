@@ -10,8 +10,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((err) => {
-      if ([401, 403].includes(err.status)) {
-        // Auto logout if 401 Unauthorized or 403 Forbidden response returned from api
+      if (err.status === 401 || (err.status === 403 && err.error?.isSuspended)) {
+        // Auto logout on 401 Unauthorized or account suspension 403
         authService.logout();
       }
 

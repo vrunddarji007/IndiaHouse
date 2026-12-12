@@ -4,6 +4,7 @@ import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -14,7 +15,7 @@ import { filter } from 'rxjs/operators';
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm">
       <div class="container">
         <div class="d-flex align-items-center">
-          <button *ngIf="showBack" (click)="goBack()" class="btn btn-link text-white p-0 me-3 hover-lift d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; border: 1px solid rgba(255, 255, 255, 0.43); border-radius: 8px; text-decoration: none;">
+          <button *ngIf="showBack" (click)="goBack()" aria-label="Go back" class="btn btn-link text-white p-0 me-3 hover-lift d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; border: 1px solid rgba(255, 255, 255, 0.43); border-radius: 8px; text-decoration: none;">
             <i class="bi bi-chevron-left fs-5" style="-webkit-text-stroke: 1.2px currentColor;"></i>
           </button>
           <a class="navbar-brand fw-bold mb-0 d-flex align-items-center gap-2" routerLink="/">
@@ -22,7 +23,7 @@ import { filter } from 'rxjs/operators';
             <span><span class="text-primary" style="background: linear-gradient(135deg, #ff5200, #ffffff, #046a38); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">India</span>Homes</span>
           </a>
         </div>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarMain">
@@ -69,7 +70,7 @@ import { filter } from 'rxjs/operators';
                 <span class="role-badge small fw-bold text-uppercase px-2 py-1 rounded-pill me-1">
                   {{ user.role }}
                 </span>
-                <img *ngIf="user.profilePhoto" [src]="apiBase + user.profilePhoto" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;border:2px solid #096a4d;" alt="avatar">
+                <img *ngIf="user.profilePhoto" [src]="getMediaUrl(user.profilePhoto)" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;border:2px solid #096a4d;" alt="avatar">
                 <span *ngIf="!user.profilePhoto" class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width:28px;height:28px;font-size:12px;">
                   {{ (user.name || 'U').charAt(0).toUpperCase() }}
                 </span>
@@ -216,6 +217,10 @@ export class HeaderComponent {
   canPost = false;
   apiBase = environment.apiUrl.replace('/api', '');
   showBack = false;
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiBase);
+  }
 
   constructor(
     public authService: AuthService, 
