@@ -114,7 +114,7 @@ const propertySchema = new mongoose.Schema(
 const slugify = require('slugify');
 
 // Pre-save hook to generate title and slug
-propertySchema.pre('validate', function (next) {
+propertySchema.pre('validate', function () {
   // 1. Generate title if missing
   if (!this.title && this.bedrooms && this.propertyType && this.location) {
     let loc = this.location;
@@ -128,7 +128,6 @@ propertySchema.pre('validate', function (next) {
     const baseSlug = slugify(this.title, { lower: true, strict: true });
     this.slug = `${baseSlug}-${Date.now()}`;
   }
-  next();
 });
 
 // FIX: Add indexes for performant search instead of full collection $regex scans

@@ -229,3 +229,27 @@ test('getConversations skips messages where from or to user was deleted (null)',
     Message.find = origFind;
   }
 });
+
+test('Mongoose 9 hooks work without next() callback error on User and Property', async () => {
+  const p = new Property({
+    description: 'Nice 2 BHK',
+    price: 5000000,
+    type: 'sale',
+    propertyType: 'Flat',
+    bedrooms: 2,
+    area: 1100,
+    location: 'Vadodara',
+    postedBy: new mongoose.Types.ObjectId(),
+  });
+  await p.validate();
+  assert.ok(p.title.includes('2 BHK Flat in Vadodara'));
+  assert.ok(p.slug.startsWith('2-bhk-flat-in-vadodara-'));
+
+  const u = new User({
+    name: 'Hook Test',
+    email: 'hooktest@example.com',
+    password: 'password123',
+  });
+  await User.schema.s.hooks.execPre('save', u);
+  assert.ok(u.password.startsWith('$2'));
+});
