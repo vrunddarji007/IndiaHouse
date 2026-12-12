@@ -15,9 +15,9 @@ import { resolveMediaUrl } from '../../core/utils/media-url';
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule],
   template: `
-    <div class="container py-2 py-md-5 mt-md-4 px-0 px-md-3">
+    <div class="container px-0 px-md-3" style="padding-top: 76px; padding-bottom: 16px;">
       <div class="row g-0 glass-panel shadow-lg rounded-4 overflow-hidden" 
-           style="height: 85vh; min-height: 500px;"
+           style="height: calc(100vh - 96px); min-height: 460px;"
            [class.chat-active]="showChatMobile()">
         
         <!-- Conversations List (Branded Sidebar) -->
