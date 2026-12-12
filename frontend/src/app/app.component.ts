@@ -12,7 +12,7 @@ import { AppDialogComponent } from './shared/dialog/app-dialog.component';
   imports: [RouterOutlet, HeaderComponent, FooterComponent, ToastComponent, AppDialogComponent],
   template: `
     <app-header></app-header>
-    <main class="min-vh-100 mt-5 pt-3">
+    <main class="min-vh-100" style="padding-top: 64px;">
       <router-outlet></router-outlet>
     </main>
     @if (isHome) {
