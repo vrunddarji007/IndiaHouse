@@ -113,8 +113,9 @@ exports.getConversations = async (req, res, next) => {
     const conversationsMap = {};
 
     messages.forEach((msg) => {
+      if (!msg.from || !msg.to) return;
       const otherUser = msg.from._id.toString() === userId ? msg.to : msg.from;
-      if (!otherUser) return;
+      if (!otherUser || !otherUser._id) return;
       
       const otherUserId = otherUser._id.toString();
       

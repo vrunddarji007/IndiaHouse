@@ -190,3 +190,42 @@ test('switchRole rejects host target and requires Agent Terms for buyer -> agent
     User.findById = origFindById;
   }
 });
+
+test('getConversations skips messages where from or to user was deleted (null)', async () => {
+  const Message = require('../models/Message');
+  const origFind = Message.find;
+  const userId = new mongoose.Types.ObjectId().toString();
+  const validOtherId = new mongoose.Types.ObjectId();
+
+  const mockMessages = [
+    { from: null, to: { _id: userId }, property: null, read: false },
+    { from: { _id: userId }, to: null, property: null, read: false },
+    {
+      from: { _id: validOtherId, toObject: () => ({ _id: validOtherId, name: 'Agent' }) },
+      to: { _id: userId },
+      property: null,
+      read: false,
+    },
+  ];
+
+  Message.find = () => ({
+    sort: () => ({
+      populate: () => ({
+        populate: () => ({
+          populate: async () => mockMessages,
+        }),
+      }),
+    }),
+  });
+
+  try {
+    const res = mockRes();
+    let nextErr = null;
+    await messageController.getConversations({ user: { id: userId } }, res, (e) => { nextErr = e; });
+    assert.equal(nextErr, null);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.data.length, 1);
+  } finally {
+    Message.find = origFind;
+  }
+});

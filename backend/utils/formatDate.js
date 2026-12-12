@@ -19,11 +19,8 @@ const formatSuspensionDate = (date) => {
   hours = hours ? hours : 12; // the hour '0' should be '12'
   const strTime = `${hours}:${minutes}:${seconds} ${ampm}`;
   
-  const timezone = d.toString().split('(')[1] ? `(${d.toString().split('(')[1]}` : '';
-  const gmt = d.toString().match(/GMT[+-]\d{4}/)?.[0] || '';
-  
-  // Format: Sunday, Mar/29/2026 11:30:18 PM GMT+0530 (India Standard Time)
-  return `${weekday}, ${month}/${day}/${year} ${strTime} ${gmt} ${timezone}`;
+  // Format: Sunday, Mar/29/2026 11:30:18 PM
+  return `${weekday}, ${month}/${day}/${year} ${strTime}`;
 };
 
 module.exports = formatSuspensionDate;
