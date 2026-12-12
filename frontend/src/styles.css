@@ -140,43 +140,6 @@ body {
   margin-bottom: 1rem !important;
 }
 
-/* ═══ PREMIUM GLOSSY & SHINE EFFECTS ═══ */
-.card, .btn-primary, .btn-success {
-  position: relative;
-  overflow: hidden;
-}
-
-.card::after, .btn-primary::after, .btn-success::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -60%;
-  width: 20%;
-  height: 200%;
-  background: rgba(255, 255, 255, 0.1);
-  transform: rotate(30deg);
-  transition: none;
-  pointer-events: none;
-  animation: shine-sweep 12s infinite ease-in-out;
-}
-
-[data-bs-theme="dark"] .card::after, 
-[data-bs-theme="dark"] .btn-primary::after {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-@keyframes shine-sweep {
-  0% { left: -60%; }
-  10% { left: 120%; }
-  100% { left: 120%; }
-}
-
-/* Hover Shine Accent */
-.card:hover::after, .btn:hover::after {
-  animation: shine-sweep 4s infinite ease-in-out;
-  background: rgba(255, 255, 255, 0.15);
-}
-
 /* Glassmorphism for Light Mode Cards on Silver BG */
 [data-bs-theme="light"] .card {
   background: rgba(255, 255, 255, 0.95);
