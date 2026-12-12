@@ -9,6 +9,7 @@ import { ToastService } from '../../services/toast.service';
 import { Property, User } from '../../models/interfaces';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { Map, tileLayer, marker, icon, Marker, LatLngExpression, polyline, Polyline } from 'leaflet';
 
 import { SeoService } from '../../services/seo.service';
@@ -51,7 +52,7 @@ import { SeoService } from '../../services/seo.service';
             <div id="propertyCarousel" class="carousel slide h-100" data-bs-ride="carousel">
               <div class="carousel-inner h-100">
                 <div class="carousel-item h-100" *ngFor="let img of property()!.images; let i = index" [class.active]="i === 0">
-                  <img [src]="apiBase + img" class="w-100 h-100" style="object-fit: cover; cursor: zoom-in;" alt="Property Image" (click)="openZoom(apiBase + img)">
+                  <img [src]="getMediaUrl(img)" class="w-100 h-100" style="object-fit: cover; cursor: zoom-in;" alt="Property Image" (click)="openZoom(getMediaUrl(img))">
                 </div>
               </div>
               <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev" *ngIf="property()!.images!.length > 1">
@@ -377,6 +378,10 @@ export class PropertyDetailComponent implements OnInit {
   property = signal<Property | null>(null);
   loading = true;
   apiBase = environment.apiUrl.replace('/api', '');
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiBase);
+  }
   messageText = '';
   currentUser = signal<User | null>(null);
   mapInstance!: Map;
@@ -420,7 +425,7 @@ export class PropertyDetailComponent implements OnInit {
         this.seoService.updateTags({
           title: `${prop.bedrooms ? prop.bedrooms + 'BHK ' : ''}${prop.propertyType} in ${prop.location}`,
           description: prop.description?.substring(0, 160) + '...',
-          image: this.apiBase + (prop.images?.[0] || '/assets/default-property.jpg'),
+          image: this.getMediaUrl(prop.images?.[0] || '/assets/default-property.jpg'),
           url: window.location.href,
           type: 'article'
         });

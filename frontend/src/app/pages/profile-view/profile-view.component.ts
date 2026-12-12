@@ -110,6 +110,7 @@ import { DialogService } from '../../shared/dialog/dialog.service';
                    style="width: 200px; height: 200px;"
                    (click)="openLightbox()">
                 <img [src]="user.profilePhoto ? getMediaUrl(user.profilePhoto) : avatarUrl" 
+                     (error)="onProfilePhotoError()"
                      class="w-100 h-100" 
                      style="object-fit: cover;" 
                      alt="Profile">
@@ -302,6 +303,12 @@ export class ProfileViewComponent implements OnInit {
 
   getMediaUrl(url: string): string {
     return resolveMediaUrl(url, this.apiBase);
+  }
+
+  onProfilePhotoError() {
+    if (this.user) {
+      this.user.profilePhoto = '';
+    }
   }
 
   // Reporting

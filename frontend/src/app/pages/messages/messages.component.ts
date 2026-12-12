@@ -8,6 +8,7 @@ import { ToastService } from '../../services/toast.service';
 import { User, Message, Conversation } from '../../models/interfaces';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 
 @Component({
   selector: 'app-messages',
@@ -37,6 +38,7 @@ import { environment } from '../../../environments/environment';
                 <div class="d-flex align-items-center">
                   <div class="position-relative me-3 cursor-pointer" [routerLink]="['/profile', conv.user._id]">
                     <img [src]="getImageUrl(conv.user.profilePhoto || conv.user.profilePic, conv.user.name || conv.user.firstName)" 
+                         (error)="onAvatarError($event, conv.user.name || conv.user.firstName)"
                          class="chat-avatar rounded-circle border hover-lift" alt="Avatar" width="50" height="50">
                     <span *ngIf="conv.user.isOnline" class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle pulse-online" style="width: 12px; height: 12px;"></span>
                   </div>
@@ -90,6 +92,7 @@ import { environment } from '../../../environments/environment';
               </button>
               <div class="position-relative me-3">
                 <img [src]="getImageUrl(selectedUserProfilePhoto, selectedUserName)" 
+                     (error)="onAvatarError($event, selectedUserName)"
                      class="rounded-circle border shadow-sm" style="width: 48px; height: 48px; object-fit: cover;" alt="Header Avatar">
                 <span *ngIf="isSelectedUserOnline()" class="position-absolute bottom-0 end-0 p-1 bg-success border border-white rounded-circle pulse-online" style="width: 14px; height: 14px;"></span>
               </div>
@@ -928,9 +931,15 @@ export class MessagesComponent implements OnInit, OnDestroy {
       const initials = name ? encodeURIComponent(name) : 'User';
       return `https://ui-avatars.com/api/?name=${initials}&background=0d6efd&color=fff`;
     }
-    if (path.startsWith('http')) return path;
-    const base = environment.apiUrl.replace('/api', '');
-    return path.startsWith('/') ? `${base}${path}` : `${base}/${path}`;
+    return resolveMediaUrl(path, environment.apiUrl.replace('/api', ''));
+  }
+
+  onAvatarError(event: Event, name?: string) {
+    const img = event.target as HTMLImageElement;
+    if (!img || img.dataset['fallbackApplied']) return;
+    img.dataset['fallbackApplied'] = 'true';
+    const initials = name ? encodeURIComponent(name) : 'User';
+    img.src = `https://ui-avatars.com/api/?name=${initials}&background=0d6efd&color=fff`;
   }
 
   viewContactInfo() {

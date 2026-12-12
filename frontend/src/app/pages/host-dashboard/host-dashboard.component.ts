@@ -161,7 +161,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
                     }">{{ prop.status === 'sold/rented' ? (prop.type === 'rent' ? 'RENTED OUT' : 'SOLD OUT') : prop.status | uppercase }}</span>
                   </div>
                   
-                  <img [src]="prop.images && prop.images.length > 0 ? apiBase + prop.images[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" style="height: 180px; object-fit: cover;">
+                  <img [src]="prop.images && prop.images.length > 0 ? getMediaUrl(prop.images[0]) : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" style="height: 180px; object-fit: cover;">
                   
                   <div class="card-body">
                     <h6 class="fw-bold text-truncate">{{ prop.title }}</h6>

@@ -1,9 +1,19 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 
 const PROFILE_UPLOAD_DIR = path.resolve(__dirname, '../uploads/profiles');
+
+const processProfilePhoto = async (file) => {
+  const input = file.buffer || file.path;
+  const webpBuffer = await sharp(input)
+    .resize(300, 300, { fit: 'cover' })
+    .webp({ quality: 80 })
+    .toBuffer();
+  return `data:image/webp;base64,${webpBuffer.toString('base64')}`;
+};
 
 const safeUnlinkProfilePhoto = (photoPath) => {
   if (!photoPath || typeof photoPath !== 'string') return;
@@ -134,7 +144,7 @@ exports.completeProfile = async (req, res, next) => {
     // Profile photo
     if (req.file) {
       safeUnlinkProfilePhoto(user.profilePhoto);
-      user.profilePhoto = '/' + req.file.path.replace(/\\/g, '/');
+      user.profilePhoto = await processProfilePhoto(req.file);
     }
 
     user.isProfileComplete = true;
@@ -230,7 +240,7 @@ exports.editProfile = async (req, res, next) => {
       user.profilePhoto = '';
     } else if (req.file) {
       safeUnlinkProfilePhoto(user.profilePhoto);
-      user.profilePhoto = '/' + req.file.path.replace(/\\/g, '/');
+      user.profilePhoto = await processProfilePhoto(req.file);
     }
 
     await user.save();

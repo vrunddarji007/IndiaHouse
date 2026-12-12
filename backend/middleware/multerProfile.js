@@ -1,23 +1,7 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 
-// Create profiles upload directory if it doesn't exist
-const profileDir = path.join(__dirname, '../uploads/profiles');
-if (!fs.existsSync(profileDir)) {
-  fs.mkdirSync(profileDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, 'uploads/profiles/');
-  },
-  filename(req, file, cb) {
-    const userId = req.user?.id || 'unknown';
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `user-${userId}-${Date.now()}${ext}`);
-  },
-});
+const storage = multer.memoryStorage();
 
 function checkFileType(file, cb) {
   const allowedExts = new Set(['.jpg', '.jpeg', '.png']);

@@ -6,6 +6,7 @@ import { PropertyService } from '../../services/property.service';
 import { AuthService } from '../../services/auth.service';
 import { Property, User } from '../../models/interfaces';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -119,7 +120,7 @@ import { ToastService } from '../../services/toast.service';
                 </div>
               </div>
               
-              <img [src]="prop.images && prop.images.length > 0 ? apiUrl.replace('/api', '') + prop.images[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" alt="Property Image" style="height: 200px; object-fit: cover;">
+              <img [src]="prop.images && prop.images.length > 0 ? getMediaUrl(prop.images[0]) : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" alt="Property Image" style="height: 200px; object-fit: cover;">
               
               <div class="card-body">
                 <h5 class="card-title text-truncate fw-bold">{{ prop.title }}</h5>
@@ -210,6 +211,10 @@ export class PropertiesListComponent implements OnInit {
   total = signal<number>(0);
   pageTitle = signal<string>('Properties in India');
   apiUrl = environment.apiUrl;
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiUrl.replace('/api', ''));
+  }
   currentUser = signal<User | null>(null);
 
   constructor(

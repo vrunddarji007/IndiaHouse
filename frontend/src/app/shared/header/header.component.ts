@@ -70,7 +70,7 @@ import { filter } from 'rxjs/operators';
                 <span class="role-badge small fw-bold text-uppercase px-2 py-1 rounded-pill me-1">
                   {{ user.role }}
                 </span>
-                <img *ngIf="user.profilePhoto" [src]="getMediaUrl(user.profilePhoto)" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;border:2px solid #096a4d;" alt="avatar">
+                <img *ngIf="user.profilePhoto" [src]="getMediaUrl(user.profilePhoto)" (error)="onHeaderAvatarError()" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;border:2px solid #096a4d;" alt="avatar">
                 <span *ngIf="!user.profilePhoto" class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width:28px;height:28px;font-size:12px;">
                   {{ (user.name || 'U').charAt(0).toUpperCase() }}
                 </span>
@@ -220,6 +220,12 @@ export class HeaderComponent {
 
   getMediaUrl(url: string): string {
     return resolveMediaUrl(url, this.apiBase);
+  }
+
+  onHeaderAvatarError() {
+    if (this.user) {
+      this.user = { ...this.user, profilePhoto: '' };
+    }
   }
 
   constructor(

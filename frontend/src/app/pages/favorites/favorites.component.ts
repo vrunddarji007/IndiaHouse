@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { PropertyService } from '../../services/property.service';
 import { Property } from '../../models/interfaces';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 
 @Component({
   selector: 'app-favorites',
@@ -16,7 +17,7 @@ import { environment } from '../../../environments/environment';
       <div class="row g-4" *ngIf="favorites().length > 0">
         <div class="col-md-4" *ngFor="let prop of favorites()">
           <div class="card property-card h-100">
-            <img [src]="prop.images && prop.images.length > 0 ? apiUrl.replace('/api', '') + prop.images[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" alt="Property Image" style="height: 200px; object-fit: cover;">
+            <img [src]="prop.images && prop.images.length > 0 ? getMediaUrl(prop.images[0]) : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" alt="Property Image" style="height: 200px; object-fit: cover;">
             
             <div class="card-body">
               <h5 class="card-title text-truncate fw-bold">{{ prop.title }}</h5>
@@ -52,6 +53,10 @@ export class FavoritesComponent implements OnInit {
   favorites = signal<Property[]>([]);
   loading = true;
   apiUrl = environment.apiUrl;
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiUrl.replace('/api', ''));
+  }
 
   constructor(private propertyService: PropertyService) {}
 

@@ -1,6 +1,8 @@
 const Message = require('../models/Message');
 const User = require('../models/User');
 const mongoose = require('mongoose');
+const sharp = require('sharp');
+const fs = require('fs');
 const liveEmojis = require('../utils/liveEmojis');
 const { isUserOnline } = require('../sockets/chat');
 
@@ -74,11 +76,23 @@ exports.sendMessage = async (req, res, next) => {
     if (isBlockedByRecipient) return res.status(403).json({ success: false, message: 'This user has blocked you' });
 
     if (req.file) {
-      const isMessage = req.originalUrl.includes('/api/messages');
-      const urlPrefix = isMessage ? '/uploads/chat/images/' : '/uploads/';
+      const isImage = req.file.mimetype.startsWith('image/');
+      let fileUrl;
+      if (isImage) {
+        const webpBuffer = await sharp(req.file.path)
+          .resize(1000, null, { withoutEnlargement: true })
+          .webp({ quality: 75 })
+          .toBuffer();
+        fileUrl = `data:image/webp;base64,${webpBuffer.toString('base64')}`;
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+      } else {
+        const isMessage = req.originalUrl.includes('/api/messages');
+        const urlPrefix = isMessage ? '/uploads/chat/images/' : '/uploads/';
+        fileUrl = `${urlPrefix}${req.file.filename}`;
+      }
       file = {
-        url: `${urlPrefix}${req.file.filename}`,
-        type: req.file.mimetype.startsWith('image/') ? 'image' : 'document',
+        url: fileUrl,
+        type: isImage ? 'image' : 'document',
         name: req.file.originalname,
         size: req.file.size
       };

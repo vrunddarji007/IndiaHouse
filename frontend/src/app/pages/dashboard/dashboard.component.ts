@@ -5,6 +5,7 @@ import { PropertyService } from '../../services/property.service';
 import { AuthService } from '../../services/auth.service';
 import { Property, User } from '../../models/interfaces';
 import { environment } from '../../../environments/environment';
+import { resolveMediaUrl } from '../../core/utils/media-url';
 import { ToastService } from '../../services/toast.service';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { AgentTermsModalComponent } from '../../shared/components/agent-terms-modal/agent-terms-modal.component';
@@ -45,7 +46,7 @@ import { AgentTermsModalComponent } from '../../shared/components/agent-terms-mo
                 }">{{ prop.status === 'sold/rented' ? (prop.type === 'rent' ? 'RENTED OUT' : 'SOLD OUT') : prop.status | uppercase }}</span>
               </div>
               
-              <img [src]="prop.images && prop.images.length > 0 ? apiUrl.replace('/api', '') + prop.images[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" style="height: 180px; object-fit: cover;">
+              <img [src]="prop.images && prop.images.length > 0 ? getMediaUrl(prop.images[0]) : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=80'" class="card-img-top" style="height: 180px; object-fit: cover;">
               
               <div class="card-body">
                 <h6 class="fw-bold text-truncate">{{ prop.title }}</h6>
@@ -121,6 +122,10 @@ export class DashboardComponent implements OnInit {
   switchingRole = false;
   showAgentTermsModal = false;
   apiUrl = environment.apiUrl;
+
+  getMediaUrl(url: string): string {
+    return resolveMediaUrl(url, this.apiUrl.replace('/api', ''));
+  }
 
   constructor(
     private propertyService: PropertyService,

@@ -19,19 +19,16 @@ exports.processPropertyImages = async (files) => {
 
   for (const file of files) {
     try {
-      const fileName = `${path.parse(file.filename).name}.webp`;
-      const outputPath = path.join(file.destination, fileName);
-
-      await sharp(file.path)
-        .resize(1200, null, { // Max width 1200px, maintain aspect ratio
-          withoutEnlargement: true 
+      const webpBuffer = await sharp(file.path)
+        .resize(1000, null, { // Max width 1000px, maintain aspect ratio
+          withoutEnlargement: true
         })
-        .webp({ quality: 80 })
-        .toFile(outputPath);
+        .webp({ quality: 75 })
+        .toBuffer();
 
-      processedImages.push(`/uploads/${fileName}`);
-      
-      // Delete original only if successfully processed
+      processedImages.push(`data:image/webp;base64,${webpBuffer.toString('base64')}`);
+
+      // Delete temp file after conversion
       try { fs.unlinkSync(file.path); } catch (e) {}
     } catch (err) {
       console.error(`Failed to process image ${file.filename}:`, err);
